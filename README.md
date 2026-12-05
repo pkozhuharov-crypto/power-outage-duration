@@ -56,21 +56,21 @@ Here are the first few rows of the cleaned data, for the most relevant columns:
 
 ### Univariate Analysis
 
-<iframe src="assets/duration-histogram.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="duration-histogram.html" width="800" height="450" frameborder="0"></iframe>
 
 Outage duration is extremely right-skewed. Half of all major outages are over within about 14.5 hours, but a long tail runs past a week, and the longest lasted about 75 days.
 
-<iframe src="assets/cause-counts.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="cause-counts.html" width="800" height="450" frameborder="0"></iframe>
 
 Severe weather causes about half of all major outages, and intentional attacks (mostly vandalism) are the second most common cause. The other five causes each account for under 10% of outages.
 
-<iframe src="assets/outages-by-state.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="outages-by-state.html" width="800" height="450" frameborder="0"></iframe>
 
 California has by far the most major outages, followed by Texas, Washington and Michigan. Part of this is size: states with more people and more grid infrastructure have more chances for an outage to cross the "major" reporting threshold.
 
 ### Bivariate Analysis
 
-<iframe src="assets/duration-by-cause.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="duration-by-cause.html" width="800" height="450" frameborder="0"></iframe>
 
 Cause and duration are strongly related. Fuel supply emergencies and severe weather have the longest typical outages (medians of about 66 and 41 hours), while intentional attacks and islanding are usually resolved within a couple of hours. (The y-axis is on a log scale so that both short and very long outages are visible.)
 
@@ -108,17 +108,17 @@ To make this missingness MAR, we would want data that explains *why* a value was
 - **Null hypothesis:** The distribution of `CAUSE.CATEGORY` is the same whether or not `CUSTOMERS.AFFECTED` is missing.
 - **Alternative hypothesis:** The distribution of `CAUSE.CATEGORY` is different when `CUSTOMERS.AFFECTED` is missing.
 
-<iframe src="assets/missingness-by-cause.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="missingness-by-cause.html" width="800" height="450" frameborder="0"></iframe>
 
 The observed TVD is **0.756**, while the largest TVD in 5,000 shuffles was only 0.120, so the p-value is essentially 0. We **reject the null hypothesis**: the missingness of `CUSTOMERS.AFFECTED` depends on `CAUSE.CATEGORY`. About 61% of outages with a missing customer count are intentional attacks, compared to about 2% of those where it's recorded. Storms knock out power to many customers, and utilities count them carefully, while vandalism reports often involve little customer impact and leave the field blank.
 
-<iframe src="assets/missingness-cause-null.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="missingness-cause-null.html" width="800" height="450" frameborder="0"></iframe>
 
 **Climate episode.**
 - **Null hypothesis:** The distribution of `CLIMATE.CATEGORY` is the same whether or not `CUSTOMERS.AFFECTED` is missing.
 - **Alternative hypothesis:** The distribution of `CLIMATE.CATEGORY` is different when `CUSTOMERS.AFFECTED` is missing.
 
-<iframe src="assets/missingness-by-climate.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="missingness-by-climate.html" width="800" height="450" frameborder="0"></iframe>
 
 The observed TVD is only **0.026**, with a p-value of about **0.49**. We **fail to reject the null hypothesis**: there's no evidence that the missingness of `CUSTOMERS.AFFECTED` depends on whether the season was a warm, cold or normal climate episode, which makes sense, since El Niño and La Niña have nothing to do with how a utility fills out its report.
 
@@ -135,7 +135,7 @@ The box plot above suggests severe-weather outages last much longer than other o
 
 We ran a permutation test with 10,000 shuffles of the "severe weather" label, using the 1,398 outages with a recorded duration.
 
-<iframe src="assets/hypothesis-test-null.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="hypothesis-test-null.html" width="800" height="450" frameborder="0"></iframe>
 
 Severe-weather outages lasted about **2,400 minutes (40 hours) longer** on average. None of the 10,000 shuffled differences came close (the largest was about 1,200 minutes), so the **p-value is below 0.0001**. We **reject the null hypothesis**: the data are consistent with severe-weather outages lasting longer on average than outages from other causes. This doesn't show that severe weather *causes* the longer outages. The data are observational, and severe-weather outages also differ in other ways, such as affecting more customers and clustering in certain regions and seasons.
 
@@ -149,7 +149,7 @@ Severe-weather outages lasted about **2,400 minutes (40 hours) longer** on avera
 
 **Why the log?** Durations range from 1 minute to about 75 days, and errors are naturally *relative*: being off by 3 hours is a huge miss for a 1-hour outage but trivial for a 2-week one. On the raw scale, the longest 1% of outages account for 64% of the squared deviation in duration, so any squared-error metric would judge a model almost entirely on a few extreme events. On the log scale, the distribution is much more symmetric:
 
-<iframe src="assets/log-duration-histogram.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="log-duration-histogram.html" width="800" height="450" frameborder="0"></iframe>
 
 **Time of prediction.** We make the prediction **when the outage begins**. At that point we know what caused it, where and when it started, the season's climate conditions, and the state's characteristics. We do *not* know the restoration time, the final number of customers affected, or the demand lost, so these aren't used as features.
 
@@ -223,7 +223,7 @@ We also **engineered two new features**, both inside the pipeline:
 
 The final model improves on the baseline: its predictions are typically off by a factor of about 5.4 instead of 6.7, and it explains 55% of the variance in log duration instead of 42%. It does fit the training data better than the test data (training RMSE 0.482), but cross-validation picked these settings because they did best on held-out data, and the test set confirms the improvement holds on unseen outages.
 
-<iframe src="assets/predicted-vs-actual.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="predicted-vs-actual.html" width="800" height="450" frameborder="0"></iframe>
 
 Points on the dashed line are perfect predictions. The biggest misses are outages that lasted only about a minute, almost all of them intentional attacks, where the model predicts anywhere from a couple of minutes to several hours.
 
@@ -243,6 +243,6 @@ Does the final model work equally well for outages in less-urban and more-urban 
 
 We ran a permutation test with 10,000 shuffles of the group labels on the test set.
 
-<iframe src="assets/fairness-null.html" width="800" height="450" frameborder="0"></iframe>
+<iframe src="fairness-null.html" width="800" height="450" frameborder="0"></iframe>
 
 The model's RMSE was **0.711** for less-urban states and **0.743** for more-urban states, a difference of **−0.032**. The **p-value is about 0.64**, so we **fail to reject the null hypothesis**: we don't have evidence that the model performs worse for outages in less-urban states. This doesn't prove the model is perfectly fair. With only 350 test outages, the test can only detect fairly large differences.
